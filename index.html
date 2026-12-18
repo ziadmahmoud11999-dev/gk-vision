@@ -151,7 +151,7 @@ body.lvon #lvR>.card:first-child{padding:8px 10px}body.lvon #lvR>.card:first-chi
 .vdp .vdt{font-size:12px;opacity:.85;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
 .vdp .vdt i{font-style:normal;color:#00E5FF;font-weight:700}
 .vdp .vdbx svg{width:100%;height:auto;max-height:23vh;display:block;margin:auto}
-.vdp .gz{cursor:pointer;fill:rgba(0,229,255,.05);stroke:rgba(0,229,255,.3);stroke-width:1}.vdp .gz:hover{fill:rgba(0,229,255,.22)}.vdp .gz.on{fill:rgba(0,229,255,.55);stroke:#00E5FF;stroke-width:2}
+.vdp .gz{cursor:pointer;fill:rgba(0,229,255,.02);stroke:rgba(255,255,255,.12);stroke-width:1}.vdp .gz:hover{fill:rgba(0,229,255,.22)}.vdp .gz.on{fill:rgba(0,229,255,.55);stroke:#00E5FF;stroke-width:2}
 .vdp .gx{cursor:pointer;fill:rgba(255,71,87,.06);stroke:rgba(255,71,87,.5);stroke-width:1;stroke-dasharray:4 3}.vdp .gx:hover{fill:rgba(255,71,87,.25)}.vdp .gx.on{fill:rgba(255,71,87,.7);stroke:#FF4757;stroke-dasharray:none;stroke-width:2}
 .vdp .vdrs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}.vdp .vdrs button{min-height:40px;font-size:15px;font-weight:700}
 .vdp .vdrs .vr-s.on{background:#00FF88;color:#04210f}.vdp .vdrs .vr-g.on{background:#FF4757;color:#fff}.vdp .vdrs .vr-o.on,.vdp .vdrs .vr-b.on{background:#FFB020;color:#241600}
@@ -538,24 +538,30 @@ function cut(){if(MI==null||MO==null||MO<=MI){toast('حدد بداية ونها�
 function trim(w){const m=curM(),e=m&&m.ev.find(x=>x.id==SEL);if(!e||!e.v){toast('اختر لقطة من القائمة أولاً');return}const t=P.t;if(w=='a'&&t<e.v.b)e.v.a=t;else if(w=='b'&&t>e.v.a)e.v.b=t;else{toast('وقت غير صالح');return}if(PL!=null)PL=e.v.b;delete WAC[e.id];save();render();toast('تم تعديل حدود اللقطة')}
 const KA={mi:'بداية المقطع (IN)',mo:'نهاية المقطع (OUT)',cut:'حفظ المقطع',play:'تشغيل / إيقاف',back:'رجوع 5 ثوانٍ',fwd:'تقدم 5 ثوانٍ',ts:'وسم: تصدي',tg:'وسم: هدف',tx:'وسم: خارج',tp:'وسم: تمركز خاطئ',te:'وسم: هدف مرمى خالٍ',qc:'قطع تلقائي سريع (من غير توقف)'},KD={mi:'i',mo:'o',cut:'enter',play:' ',back:'left',fwd:'right',ts:'s',tg:'g',tx:'u',tp:'p',te:'e',qc:'a'};
 const QC=()=>Object.assign({pre:4,post:2},(db.coach&&db.coach.qc)||{});function qcSet(k,v){db.coach=db.coach||{};db.coach.qc=Object.assign({},QC(),{[k]:Math.max(0,Math.min(60,+v||0))});save()}
-function qcut(){if(!P.k){toast('حمّل الفيديو أولاً');return}const q=QC(),t=Math.round(P.t*10)/10,mm=ensureM(),ce={id:uid(),gk:S.gk||null,h:S.half,z:null,c:null,r:'m',t:Date.now(),v:Object.assign({t,a:Math.max(0,t-q.pre),b:t+q.post},P.k=='f'&&P.fn?{f:P.fn}:{}),n:'',pl:S.pl||null};mm.ev.push(ce);vlEnq(ce.id);if(S.pl)S.pl=null;save();render();vdOpen(ce.id);toast('تم قطع '+fmt(ce.v.a)+' – '+fmt(ce.v.b)+' (الفيديو شغال)')}
+function qcut(){if(!P.k){toast('حمّل الفيديو أولاً');return}const q=QC(),t=Math.round(P.t*10)/10,mm=ensureM(),ce={id:uid(),gk:S.gk||null,h:S.half,z:null,c:null,r:'m',t:Date.now(),v:Object.assign({t,a:Math.max(0,t-q.pre),b:t+q.post},P.k=='f'&&P.fn?{f:P.fn}:{}),n:'',pl:S.pl||null};mm.ev.push(ce);vlEnq(ce.id);if(S.pl)S.pl=null;save();render();vdOpen(ce.id);toast('تم قطع '+fmt(ce.v.a)+' – '+fmt(ce.v.b)+'')}
 const KM=()=>Object.assign({},KD,db.keys||{}),KN=k=>({' ':'Space',left:'←',right:'→',enter:'Enter'}[k]||String(k).toUpperCase());
 function kact(k){const m=KM();for(const a in m)if(m[a]==k)return a;for(const c of db.ctags||[])if(c.key&&c.key==k)return 'c:'+c.id}
 function kbd(k){const a=kact(k);if(!a)return false;if(a=='mi')mark('i');else if(a=='mo')mark('o');else if(a=='play')tp();else if(a=='back')seek(Math.max(0,P.t-5));else if(a=='fwd')seek(P.t+5);else if(a=='cut')cut();else if(a=='qc')qcut();else if(a=='ts')tag('s');else if(a=='tg')tag('g');else if(a=='tx')tag('o');else if(a=='tp')tag('p');else if(a=='te')tag('E');else if(a.startsWith('c:'))ctag(a.slice(2));else return false;return true}
 /* clip details panel: player, shot spot, goal angle, result -- always tied to a clip */
 function vdEv(){const m=curM();return m&&VD?m.ev.find(x=>x.id==VD):null}
-function vdOpen(id){VD=id;VDM=false;vdRender()}
-function vdClose(){VD=null;vdRender()}
+let VDR=false;function vdOpen(id){if(VD==null){let pl=false;try{pl=P.k=='y'?P.ps==1:!!(P.k&&!vv.paused)}catch(x){}VDR=pl;if(pl)pause()}VD=id;VDM=false;vdRender()}
+function vdClose(){VD=null;vdRender();if(VDR){VDR=false;play()}}
 function vdMin(){VDM=!VDM;vdRender()}
 function vdSet(k,v){const e=vdEv();if(!e)return;if(k=='pl')e.pl=e.pl===v?null:v;else if(k=='gk')e.gk=v;else if(k=='c'){e.c=e.c===v?null:v;if(e.c!=null)e.oz=null}else if(k=='oz'){e.oz=e.oz===v?null:v;if(e.oz!=null){e.c=null;if(!e.r||e.r=='m')e.r='o'}}else if(k=='r'){e.r=e.r===v?'m':v;if(e.r=='o')e.c=null;else e.oz=null}delete WAC[e.id];save();render()}
 function vdCourt(ev,svg){const e=vdEv();if(!e)return;const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),x=Math.min(19.99,Math.max(.01,q.x)),y=Math.min(19.99,Math.max(.01,q.y)),c=cls(x,y);if(!c)return;e.z=c.z;e.zb=c.b;e.px=Math.round(x*10)/10;e.py=Math.round(y*10)/10;save();render()}
-function goalSvg(e){const W=[50,66,66,66,50],H=[30,46,46,46],X=[0],Y=[8];W.forEach((w,i)=>X.push(X[i]+w));H.forEach((h,i)=>Y.push(Y[i]+h));
-const cell=(r,c,cls,on,fn,title)=>`<rect class="${cls}${on?' on':''}" x="${X[c]+2}" y="${Y[r]+2}" width="${W[c]-4}" height="${H[r]-4}" rx="5" onclick="${fn}"><title>${title}</title></rect>`;
-let h=`<svg viewBox="0 0 ${X[5]} ${Y[4]+16}" role="img" aria-label="المرمى" style="touch-action:manipulation"><defs><pattern id="gnet" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="rgba(255,255,255,.10)" stroke-width="1"/></pattern></defs>`;
-h+=`<rect x="${X[1]}" y="${Y[1]}" width="${X[4]-X[1]}" height="${Y[4]-Y[1]}" fill="url(#gnet)"/>`;
+function goalSvg(e){const W=[52,66,66,66,52],H=[30,46,46,46],X=[0],Y=[8];W.forEach((w,i)=>X.push(X[i]+w));H.forEach((h,i)=>Y.push(Y[i]+h));
+const cell=(r,c,cls,on,fn,title)=>`<rect class="${cls}${on?' on':''}" x="${X[c]+2}" y="${Y[r]+2}" width="${W[c]-4}" height="${H[r]-4}" rx="6" onclick="${fn}"><title>${title}</title></rect>`;
+const ball=(r,c,col)=>`<g pointer-events="none"><circle cx="${X[c]+W[c]/2}" cy="${Y[r]+H[r]/2}" r="11" fill="${col}" opacity=".28"/><circle cx="${X[c]+W[c]/2}" cy="${Y[r]+H[r]/2}" r="7" fill="#fff" stroke="#0b1625" stroke-width="1.4"/><path d="M${X[c]+W[c]/2-3} ${Y[r]+H[r]/2-1}l3-3 3 3-1.2 3.6h-3.6z" fill="#0b1625"/></g>`;
+const gx1=X[1],gx2=X[4],gy1=Y[1],gy2=Y[4];
+let h=`<svg viewBox="0 0 ${X[5]} ${gy2+18}" role="img" aria-label="المرمى" style="touch-action:manipulation"><defs><pattern id="gnet" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H7M0 0V7" stroke="rgba(255,255,255,.16)" stroke-width=".8"/></pattern><linearGradient id="gbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b14"/><stop offset="1" stop-color="#16314a"/></linearGradient><linearGradient id="gfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(0,229,255,.18)"/><stop offset="1" stop-color="rgba(0,229,255,0)"/></linearGradient><filter id="gsh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+h+=`<rect x="${gx1}" y="${gy1}" width="${gx2-gx1}" height="${gy2-gy1}" fill="url(#gbk)"/><rect x="${gx1}" y="${gy1}" width="${gx2-gx1}" height="${gy2-gy1}" fill="url(#gnet)"/>`;
+h+=`<path d="M${gx1} ${gy1} L${gx1+10} ${gy1+10} V${gy2-4} L${gx1} ${gy2}Z M${gx2} ${gy1} L${gx2-10} ${gy1+10} V${gy2-4} L${gx2} ${gy2}Z" fill="rgba(255,255,255,.05)" pointer-events="none"/><ellipse cx="${(gx1+gx2)/2}" cy="${gy2+6}" rx="${(gx2-gx1)/2+10}" ry="7" fill="url(#gfl)" pointer-events="none"/>`;
 OZ.forEach((l,i)=>{const r=i<5?0:i<8?i-4:i-7,c=i<5?i:i<8?0:4;h+=cell(r,c,'gx',e.oz===i,`vdSet('oz',${i})`,l)});
 C.forEach((l,i)=>{h+=cell(1+Math.floor(i/3),1+i%3,'gz',e.c===i,`vdSet('c',${i})`,l)});
-h+=`<path d="M${X[1]} ${Y[4]} V${Y[1]} H${X[4]} V${Y[4]}" fill="none" stroke="#f1f5f9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><line x1="0" y1="${Y[4]+6}" x2="${X[5]}" y2="${Y[4]+6}" stroke="rgba(255,255,255,.35)" stroke-width="2" pointer-events="none"/>`;
+h+=`<g pointer-events="none" filter="url(#gsh)" fill="none" stroke-linecap="square"><path d="M${gx1} ${gy2} V${gy1} H${gx2} V${gy2}" stroke="#d9263a" stroke-width="7"/><path d="M${gx1} ${gy2} V${gy1} H${gx2} V${gy2}" stroke="#fff" stroke-width="7" stroke-dasharray="11 11" stroke-dashoffset="5"/></g>`;
+h+=`<line x1="4" y1="${gy2+3}" x2="${X[5]-4}" y2="${gy2+3}" stroke="rgba(255,255,255,.5)" stroke-width="2.2" pointer-events="none"/>`;
+if(e.c!=null)h+=ball(1+Math.floor(e.c/3),1+e.c%3,'#00E5FF');
+if(e.oz!=null){const i=e.oz,r=i<5?0:i<8?i-4:i-7,c=i<5?i:i<8?0:4;h+=ball(r,c,'#FF4757')}
 return h+'</svg>'}
 function vdHtml(e){const m=curM(),t=teamOf(m),gl=vGks(m),a=e.v;const hl=e.z&&e.z!='P7'?e.z+'|'+(e.zb||''):null;
 let ct=`<svg class="ct" viewBox="${CVB}" role="img" aria-label="مخطط الملعب" onclick="vdCourt(event,this)" style="touch-action:manipulation">`+courtBase(hl).replace(/<text[\s\S]*?<\/text>/g,'');if(e.z=='P7')ct+='<circle cx="10" cy="7" r=".95" fill="rgba(0,229,255,.5)" stroke="#00E5FF" stroke-width=".12"/>';if(e.px!=null)ct+=`<circle cx="${e.px}" cy="${e.py}" r=".5" fill="#fff" stroke="#021018" stroke-width=".14"/><circle cx="${e.px}" cy="${e.py}" r="1" fill="none" stroke="#00E5FF" stroke-width=".12"/>`;ct+='</svg>';
@@ -3442,7 +3448,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-15',app:'1.0 (163)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-15',app:'1.0 (164)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
