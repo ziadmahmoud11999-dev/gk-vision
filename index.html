@@ -3838,7 +3838,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-15',app:'1.0 (195)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (196)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
@@ -3859,7 +3859,8 @@ ar:{
  ['6. المحتوى','تبقى ملكية محتواك لك، وتمنحنا فقط الإذن اللازم لتخزينه وعرضه لك ولمن تختاره داخل التطبيق.'],
  ['7. النسخ الاحتياطي','أنت مسؤول عن أخذ نسخ احتياطية دورية من الإعدادات. بيانات المتصفح قد تُفقد عند مسح بيانات الموقع.'],
  ['8. إخلاء المسؤولية','يُقدَّم التطبيق «كما هو» دون ضمانات من أي نوع، وبالقدر الذي يسمح به القانون لا نتحمل مسؤولية فقد بيانات أو انقطاع الخدمة أو قرارات اتُّخذت بناءً على التحليلات.'],
- ['9. التعديل والإنهاء','قد نعدّل هذه الشروط أو الخدمة. استمرارك في الاستخدام بعد التعديل يعني قبولك.']],
+ ['9. التعديل والإنهاء','قد نعدّل هذه الشروط أو الخدمة. استمرارك في الاستخدام بعد التعديل يعني قبولك.'],
+['10. الملكية الفكرية','تطبيق GK Vision وشعاره وتصميمه وشيفرته البرمجية ملك للمطوّر زياد محمود جابر، وجميع الحقوق محفوظة © 2026. لا يجوز نسخ التطبيق أو تعديله أو إعادة بيعه أو استخدام اسمه وشعاره دون إذن كتابي من المالك. وتبقى ملكية محتواك لك كما في البند 6.']],
  wel:[['أهلاً بيك في GK Vision','تطبيق متكامل لمدرب حراس المرمى: سجّل التصويبات، حلّل الفيديو، وتابع تطوّر كل حارس.'],
  ['ابدأ بـ 4 خطوات','1) ضيف حراسك من تبويب «الحراس».\n2) سجّل مباراة من «لايف» أو حلّل فيديو.\n3) شوف تقاريرك من «المباريات والتقارير» و«متابعة الحراس».\n4) خد نسخة احتياطية من «الإعدادات». لو أنت حارس: ادخل من بوابتك بكلمة السر اللي عند مدربك.'],
  ['خصوصيتك أولاً','بياناتك محفوظة على جهازك وفي حسابك، والفيديو بيتحلل على جهازك، ومفيش إعلانات ولا تتبع. التحليلات مساعدة وليست بديلاً عن الطبيب أو المدرب.']],
@@ -3885,7 +3886,8 @@ en:{
  ['6. Content','You keep ownership of your content and grant only the permission needed to store and display it to you and those you choose in the app.'],
  ['7. Backups','You are responsible for taking regular backups from Settings. Browser data may be lost if site data is cleared.'],
  ['8. Disclaimer','The app is provided “as is” without warranties of any kind. To the extent permitted by law we are not liable for data loss, service interruption or decisions made based on the analytics.'],
- ['9. Changes and termination','We may change these terms or the service. Continuing to use the app after a change means you accept it.']],
+ ['9. Changes and termination','We may change these terms or the service. Continuing to use the app after a change means you accept it.'],
+['10. Intellectual property','The GK Vision app, its logo, design and source code are owned by its developer, Ziad Mahmoud Gaber. All rights reserved © 2026. You may not copy, modify, resell, or use the name and logo of the app without the owner’s written permission. You keep ownership of your own content as stated in clause 6.']],
  wel:[['Welcome to GK Vision','An all-in-one app for goalkeeping coaches: log shots, analyse video and track each goalkeeper’s progress.'],
  ['Start in 4 steps','1) Add your goalkeepers in the “Goalkeepers” tab.\n2) Log a match in “Live” or analyse a video.\n3) See reports in “Matches & Reports” and “GK Tracking”.\n4) Take a backup from “Settings”. If you are a goalkeeper: sign in from your portal with the password your coach gave you.'],
  ['Your privacy first','Your data stays on your device and in your account, video is analysed on your device, and there are no ads or tracking. Analytics are aids, not a substitute for a doctor or coach.']],
@@ -3911,7 +3913,8 @@ fr:{
  ['6. Contenu','Vous restez propriétaire de votre contenu et n’accordez que l’autorisation nécessaire pour le stocker et l’afficher pour vous et les personnes que vous choisissez.'],
  ['7. Sauvegardes','Vous devez faire des sauvegardes régulières depuis les Paramètres. Les données du navigateur peuvent être perdues si elles sont effacées.'],
  ['8. Exclusion de garantie','L’application est fournie « telle quelle » sans garantie. Dans la mesure permise par la loi, nous déclinons toute responsabilité pour perte de données, interruption ou décisions prises sur la base des analyses.'],
- ['9. Modification et fin','Nous pouvons modifier ces conditions ou le service. Continuer à l’utiliser vaut acceptation.']],
+ ['9. Modification et fin','Nous pouvons modifier ces conditions ou le service. Continuer à l’utiliser vaut acceptation.'],
+['10. Propriété intellectuelle','L’application GK Vision, son logo, sa conception et son code source appartiennent à son développeur, Ziad Mahmoud Gaber. Tous droits réservés © 2026. Il est interdit de copier, modifier, revendre l’application ou d’utiliser son nom et son logo sans autorisation écrite du propriétaire. Vous conservez la propriété de votre contenu, comme indiqué à l’article 6.']],
  wel:[['Bienvenue sur GK Vision','Une application complète pour l’entraîneur de gardiens : saisissez les tirs, analysez la vidéo et suivez la progression de chaque gardien.'],
  ['Démarrez en 4 étapes','1) Ajoutez vos gardiens dans l’onglet « Gardiens ».\n2) Saisissez un match dans « Direct » ou analysez une vidéo.\n3) Consultez les rapports dans « Matchs et rapports » et « Suivi des gardiens ».\n4) Faites une sauvegarde dans « Paramètres ». Si vous êtes gardien : connectez-vous depuis votre portail avec le mot de passe de votre entraîneur.'],
  ['Votre vie privée d’abord','Vos données restent sur votre appareil et dans votre compte, la vidéo est analysée sur votre appareil, sans publicité ni suivi. Les analyses sont des aides, pas un substitut à un médecin ou à un entraîneur.']],
@@ -3929,7 +3932,7 @@ function lgReport(how){const t=lgx(),m=($('lgrt')?$('lgrt').value:'').trim(),tx=
 function lgOpen(k){const t=lgx();lgClose(1);let b;
  if(k=='priv')b=`<h3 style="margin-top:0">${esc(t.priv)}</h3><div class="mut">${esc(t.upd)}: ${LGL.d} · v${LGL.v}</div>${lgBody(t.P)}`;
  else if(k=='terms')b=`<h3 style="margin-top:0">${esc(t.terms)}</h3><div class="mut">${esc(t.upd)}: ${LGL.d} · v${LGL.v}</div>${lgBody(t.T)}`;
- else b=`<h3 style="margin-top:0">${esc(t.about)}</h3><div style="line-height:1.9"><b>GK Vision</b><br>${esc(t.ver)}: ${LGL.app}<br>${esc(t.upd)}: ${LGL.d}</div><h4 style="margin:14px 0 4px;color:var(--acc)">${esc(t.sup)}</h4>${SUPPORT.email?`<div dir="ltr" style="text-align:start">${esc(SUPPORT.email)}</div>`:`<div class="mut">${esc(t.noemail)}</div>`}<h4 style="margin:14px 0 4px;color:var(--acc)">${esc(t.rep)}</h4><textarea id="lgrt" placeholder="${esc(t.repph)}" style="width:100%;min-height:80px"></textarea><div class="row" style="margin:8px 0"><button class="on" onclick="lgReport('c')">${esc(t.repb)}</button>${SUPPORT.email?`<button onclick="lgReport('m')">${esc(t.repm)}</button>`:''}${SUPPORT.wa?`<button onclick="lgReport('w')">${esc(t.repw)}</button>`:''}</div><div class="mut" style="font-size:12.5px">${esc(t.note)}</div><div class="row" style="margin-top:12px"><button onclick="lgOpen('priv')">${esc(t.linkp)}</button><button onclick="lgOpen('terms')">${esc(t.linkt)}</button></div>`;
+ else b=`<h3 style="margin-top:0">${esc(t.about)}</h3><div style="line-height:1.9"><b>GK Vision</b><br>© 2026 Ziad Mahmoud Gaber · زياد محمود جابر<br>${esc(t.ver)}: ${LGL.app}<br>${esc(t.upd)}: ${LGL.d}</div><h4 style="margin:14px 0 4px;color:var(--acc)">${esc(t.sup)}</h4>${SUPPORT.email?`<div dir="ltr" style="text-align:start">${esc(SUPPORT.email)}</div>`:`<div class="mut">${esc(t.noemail)}</div>`}<h4 style="margin:14px 0 4px;color:var(--acc)">${esc(t.rep)}</h4><textarea id="lgrt" placeholder="${esc(t.repph)}" style="width:100%;min-height:80px"></textarea><div class="row" style="margin:8px 0"><button class="on" onclick="lgReport('c')">${esc(t.repb)}</button>${SUPPORT.email?`<button onclick="lgReport('m')">${esc(t.repm)}</button>`:''}${SUPPORT.wa?`<button onclick="lgReport('w')">${esc(t.repw)}</button>`:''}</div><div class="mut" style="font-size:12.5px">${esc(t.note)}</div><div class="row" style="margin-top:12px"><button onclick="lgOpen('priv')">${esc(t.linkp)}</button><button onclick="lgOpen('terms')">${esc(t.linkt)}</button></div>`;
  const d=document.createElement('div');d.id='lgm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML=`<div class="lgc"><div class="lgx"><button onclick="lgClose()" aria-label="${esc(t.close)}">✕ ${esc(t.close)}</button></div><div class="lgb">${b}</div></div>`;document.body.appendChild(d)}
 function lgClose(q){const d=$('lgm');if(d)d.remove()}
 let LGS=0;
