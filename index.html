@@ -372,6 +372,7 @@ body.prhid #stage:not(:has(#vlp)):after{content:'اختر لقطة من المك
 .psg.cl2,.psg.cl2 *{overflow-anchor:none}.prtr{overflow-anchor:none}.cl2 .pth{position:absolute;top:0;bottom:0;width:14px;background:#ffd400;z-index:3;cursor:ew-resize;touch-action:none}
 .cl2 .pth.l{left:0;border-radius:6px 0 0 6px}.cl2 .pth.r{right:0;border-radius:0 6px 6px 0}
 .cl2 .pth:after{content:'';position:absolute;top:50%;left:5px;width:3px;height:20px;margin-top:-10px;background:#6b5600;border-radius:2px}
+body.vmx .vdp{z-index:9100;max-height:56vh}
 </style></head><body><div id="gksplash" aria-hidden="true"><style>
 #gksplash{position:fixed;inset:0;z-index:2147483000;background:#00000a;transition:opacity .5s ease;overflow:hidden}
 #gksplash .gkst{--w:min(100vw,56.25vh);position:absolute;left:50%;transform:translateX(-50%);width:var(--w);height:calc(var(--w)*16/9);top:max(0px,calc((100vh - var(--w)*16/9)*.4))}
@@ -3888,7 +3889,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (200)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (201)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
