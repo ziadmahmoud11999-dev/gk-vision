@@ -356,6 +356,22 @@ body.pr:not(.vmx) #stage>#prov{left:var(--dk);width:calc(100% - var(--dk))}
 body.vlps #prov{display:none!important}
 body.prhid #stage>video,body.prhid #stage>iframe,body.prhid #stage>canvas,body.prhid #mvb,body.prhid #scrub,body.prhid #scl,body.prhid #tl,body.prhid #tll,body.prhid #vid .trow{display:none!important}
 body.prhid #stage:not(:has(#vlp)):after{content:'اختر لقطة من المكتبة لتشغيلها هنا';display:flex;align-items:center;justify-content:center;min-height:200px;color:#6f8ca3;font-size:15px;text-align:center;padding:20px}
+
+.psg.cl2{padding:0;gap:0;overflow:hidden;min-height:112px!important;background:#0d1c2e;border:2px solid transparent;direction:ltr}
+.psg.cl2:after{display:none}
+.psg.cl2.sel{border-color:#ffd400;box-shadow:0 0 0 1px #ffd400,0 0 14px rgba(255,212,0,.3);outline:0}
+.psg.cl2.nopl{border-color:#FFB020}
+.cl2 .fs{position:relative;height:63px;flex:none;background:linear-gradient(135deg,#21445f,#0f2a42);background-size:100% 100%;background-repeat:no-repeat;direction:rtl}
+.cl2 .nm{position:absolute;top:3px;right:3px;left:3px;font-size:11px;background:rgba(5,13,24,.78);padding:1px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.cl2 .nm .pd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}
+.cl2 .psl{position:absolute;top:3px;right:3px;left:3px;min-height:0;padding:2px 6px;font-size:11px;background:#FFB020;color:#241600;border:0}
+.cl2 .du{position:absolute;left:4px;bottom:3px;font-style:normal;text-decoration:none;font-size:10px;background:rgba(0,0,0,.65);padding:0 5px;border-radius:5px;color:#fff;direction:ltr}
+.cl2 .rb{height:20px;flex:none;background:var(--r);color:#04180e;font-size:11.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:0 7px;direction:rtl}
+.cl2 .rb small{font-weight:400;font-size:10px;opacity:.8;direction:ltr}
+.cl2 .psb{margin:2px 4px;gap:3px;justify-content:center}.cl2 .psb button{min-height:24px;min-width:30px;font-size:11px;padding:0 4px}
+.cl2 .pth{position:absolute;top:0;bottom:0;width:14px;background:#ffd400;z-index:3;cursor:ew-resize;touch-action:none}
+.cl2 .pth.l{left:0;border-radius:6px 0 0 6px}.cl2 .pth.r{right:0;border-radius:0 6px 6px 0}
+.cl2 .pth:after{content:'';position:absolute;top:50%;left:5px;width:3px;height:20px;margin-top:-10px;background:#6b5600;border-radius:2px}
 </style></head><body><div id="gksplash" aria-hidden="true"><style>
 #gksplash{position:fixed;inset:0;z-index:2147483000;background:#00000a;transition:opacity .5s ease;overflow:hidden}
 #gksplash .gkst{--w:min(100vw,56.25vh);position:absolute;left:50%;transform:translateX(-50%);width:var(--w);height:calc(var(--w)*16/9);top:max(0px,calc((100vh - var(--w)*16/9)*.4))}
@@ -1422,7 +1438,7 @@ function prMvTo(tid,id,j){const t=(db.teams||[]).find(x=>x.id==tid);if(!t||!t.se
 let PRD=null,PRSUP=0;
 function prDragInit(){if(window._prdi)return;window._prdi=1;
 const clr=d=>{clearTimeout(d.tm);d.bs.forEach(b=>{b.style.transform='';b.style.zIndex='';b.classList.remove('prdg')})};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#prtl .pb,#prtl .psg');if(!b||e.target.closest('.pbc,.psb')||(e.pointerType=='mouse'&&e.button))return;const bs=[...b.parentNode.querySelectorAll('.pb,.psg')],sc=b.closest('.prsc,.prtr'),d={b,bs,i:bs.indexOf(b),j:bs.indexOf(b),x0:e.clientX,sc,sl:sc?sc.scrollLeft:0,on:0};d.tm=setTimeout(()=>{if(PRD===d){d.on=1;b.classList.add('prdg');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},e.pointerType=='mouse'?100:320);PRD=d});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#prtl .pb,#prtl .psg');if(!b||e.target.closest('.pbc,.psb,.pth')||(e.pointerType=='mouse'&&e.button))return;const bs=[...b.parentNode.querySelectorAll('.pb,.psg')],sc=b.closest('.prsc,.prtr'),d={b,bs,i:bs.indexOf(b),j:bs.indexOf(b),x0:e.clientX,sc,sl:sc?sc.scrollLeft:0,on:0};d.tm=setTimeout(()=>{if(PRD===d){d.on=1;b.classList.add('prdg');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}},e.pointerType=='mouse'?100:320);PRD=d});
 document.addEventListener('pointermove',e=>{const d=PRD;if(!d)return;const dx=e.clientX-d.x0;if(d.scr){if(d.sc)d.sc.scrollLeft=d.sl-dx;return}if(!d.on){if(Math.abs(dx)>10){if(e.pointerType=='mouse'){d.on=1;d.b.classList.add('prdg')}else{clearTimeout(d.tm);d.scr=1;if(d.sc)d.sc.scrollLeft=d.sl-dx}}if(!d.on)return}
  if(d.sc){const r=d.sc.getBoundingClientRect();if(e.clientX>r.right-50)d.sc.scrollLeft+=16;else if(e.clientX<r.left+50)d.sc.scrollLeft-=16}
  const sd=d.sc?d.sc.scrollLeft-d.sl:0,b=d.b,w=b.offsetWidth+4,c=b.offsetLeft+b.offsetWidth/2+dx+sd*(document.documentElement.dir=='rtl'?1:1);
@@ -1438,6 +1454,36 @@ function prClr(tid){const t=(db.teams||[]).find(x=>x.id==tid);if(!t)return;if(!S
 function prAuto(mode){const t=prT();if(!t||!mode)return;const L=evs(e=>t.pl.some(p=>p.id==e.pl)&&e.v);t.seq=prSort(t,L,mode).map(e=>e.id);prSv(t);render();toast('اترتب التسلسل ('+(PRS.find(x=>x[0]==mode)||[0,mode])[1]+')')}
 function prPlay(){const t=prT();if(!t)return;const L=prSeqL(t);if(!L.length){toast('التسلسل فاضي — ضيف لقطات بزر ＋');return}if(L.some(e=>vlNeed(e.m,e))){const S2=L.filter(vlHas);if(S2.length&&vlPlayEv(S2)){if(S2.length<L.length)toast('اتشغّل '+S2.length+' من '+L.length+' — الباقي مش محفوظ جوه التطبيق');return}}if(!P.k){toast('حمّل الفيديو أولاً');return}const cur=db.cur,mine=L.filter(e=>e.m.id==cur);if(!mine.length){openClip(L[0].m.id,L[0].id);toast('اتفتحت جلسة اللقطة الأولى — شغّل الكل تاني');return}if(mine.length<L.length)toast('هتشتغل لقطات الجلسة المفتوحة فقط ('+mine.length+' من '+L.length+')');PQ=mine.slice(1).map(e=>e.id);playClip(mine[0].id,1)}
 
+
+/* iMovie-style clip thumbnails + trim handles (V198) */
+var TH={},THB=0,THF=112,THH=63;
+function thN(d){return Math.max(1,Math.min(4,Math.round(d/1.5)))}
+function thW(d){return thN(d)*THF}
+(function(){try{TH=JSON.parse(localStorage.getItem('gkth')||'{}')||{}}catch(e){TH={}}})();
+function thGet(id){return TH[id]&&TH[id].u||''}
+function thSave(){try{const k=Object.keys(TH);if(k.length>150)k.slice(0,k.length-150).forEach(x=>delete TH[x]);localStorage.setItem('gkth',JSON.stringify(TH))}catch(e){}}
+function thKick(){if(THB)return;setTimeout(thRun,350)}
+async function thRun(){if(THB||S.tab!='video')return;const m=curM();if(!m)return;THB=1;const vids={};
+ try{for(const e of vqL(m)){if(TH[e.id]&&TH[e.id].d==Math.round((e.v.b-e.v.a)*10))continue;if(S.tab!='video')break;
+  const x=MV.find(y=>y.k==(e.v.f))||(P.k=='f'?MV[MVI]:null);if(!x||!x.u)continue;
+  let v=vids[x.u];if(!v){v=document.createElement('video');v.muted=true;v.preload='auto';v.playsInline=true;v.src=x.u;vids[x.u]=v;
+   await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,6000)})}
+  if(!v.videoWidth)continue;const n=thN(e.v.b-e.v.a),c=document.createElement('canvas');c.width=THF*n;c.height=THH;const g=c.getContext('2d');let ok=1;
+  for(let k=0;k<n;k++){const t=e.v.a+(e.v.b-e.v.a)*(k+.5)/n;
+   await new Promise(r=>{let d=0;const f=()=>{if(d)return;d=1;v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=Math.max(0,t);setTimeout(f,2500)});
+   try{const vw=v.videoWidth,vh=v.videoHeight,sc=Math.max(THF/vw,THH/vh),w=vw*sc,h=vh*sc;g.drawImage(v,k*THF+(THF-w)/2,(THH-h)/2,w,h)}catch(z){ok=0;break}}
+  if(!ok)continue;let u='';try{u=c.toDataURL('image/jpeg',.55)}catch(z){}
+  if(u){TH[e.id]={u,d:Math.round((e.v.b-e.v.a)*10)};const el=document.querySelector('.psg[data-id="'+e.id+'"] .fs');if(el)el.style.backgroundImage='url('+u+')'}}
+ }catch(z){}
+ Object.values(vids).forEach(v=>{try{v.removeAttribute('src');v.load()}catch(z){}});THB=0;thSave()}
+document.addEventListener('pointerdown',ev=>{const h=ev.target.closest&&ev.target.closest('.pth');if(!h)return;ev.stopPropagation();ev.preventDefault();
+ const box=h.closest('.psg'),id=box&&box.dataset.id,m=curM(),e=m&&m.ev.find(x=>x.id==id);if(!e||!e.v)return;
+ const side=h.dataset.s,x0=ev.clientX,a0=e.v.a,b0=e.v.b,du=box.querySelector('.du'),mx=P.dur||1e9;let na=a0,nb=b0;
+ const mv=q=>{const ds=(q.clientX-x0)/75;if(side=='a'){na=Math.max(0,Math.min(b0-.5,Math.round((a0+ds)*10)/10))}else{nb=Math.min(mx,Math.max(a0+.5,Math.round((b0+ds)*10)/10))}if(du)du.textContent=(nb-na).toFixed(1)+'s'};
+ const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+  if(na!=a0||nb!=b0){e.v.a=na;e.v.b=nb;delete TH[id];save();render()}};
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)},true);
+
 function vqL(m){m.seq=(m.seq||[]).filter(id=>m.ev.some(e=>e.id==id&&e.v));return m.seq.map(id=>({...m.ev.find(e=>e.id==id),m}))}
 function vqAdd(id){const m=curM();if(!m)return;m.seq=m.seq||[];const i=m.seq.indexOf(id);if(i>=0)m.seq.splice(i,1);else m.seq.push(id);save();render()}
 function vqAddAll(){const m=curM();if(!m)return;m.seq=m.seq||[];let n=0;flt().forEach(e=>{if(!m.seq.includes(e.id)){m.seq.push(e.id);n++}});save();render();toast(n?'اتضاف '+n+' لقطة للتسلسل':'كل اللقطات في التسلسل أصلاً')}
@@ -1448,7 +1494,7 @@ function vqAuto(mode){const m=curM();if(!m||!mode)return;const t=teamOf(m)||{pl:
 function vqPlay(){const m=curM();if(!m)return;const L=vqL(m);if(!L.length){toast('التسلسل فاضي — ضيف لقطات بزر ＋');return}if(L.some(e=>vlNeed(m,e))){const S2=L.filter(vlHas);if(S2.length&&vlPlayEv(S2)){if(S2.length<L.length)toast('اتشغّل '+S2.length+' من '+L.length+' — الباقي مش محفوظ جوه التطبيق');return}}if(!P.k){toast('حمّل الفيديو أولاً');return}PQ=L.slice(1).map(e=>e.id);playClip(L[0].id,1)}
 function vqCol(){S.vqc=!S.vqc;render()}
 function vqRender(el){const m=curM();if(!m){el.innerHTML='<div class="mut" style="padding:10px">ابدأ جلسة تحليل وسجّل لقطات لتظهر هنا.</div>';return}const t=teamOf(m),L=vqL(m),dur=L.reduce((s,e)=>s+(e.v.b-e.v.a),0),sv=L.filter(e=>e.r=='s').length,gl=L.filter(e=>e.r=='g').length,sc=el.querySelector('.prtr'),x0=sc?sc.scrollLeft:0;
-el.innerHTML=`<div class="prth"><b>التسلسل</b><select onchange="vqAuto(this.value);this.value=''" aria-label="ترتيب تلقائي"><option value="">🔀 ترتيب تلقائي…</option>${PRS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><span class="mut">${L.length} مقطع · ${fmt(dur)} · ${sv} تصدي · ${gl} هدف</span><span style="flex:1"></span><select onchange="vqAdd(this.value);this.value=''" aria-label="إضافة لقطة"><option value="">＋ إضافة لقطة…</option>${m.ev.filter(e=>e.v&&!(m.seq||[]).includes(e.id)).sort((a,b)=>a.v.t-b.v.t).map(e=>{const p=plOf(t,e.pl);return `<option value="${e.id}">${fmt(e.v.t)} · ${p?plLbl(p):'—'} · ${R[e.r]||''}</option>`}).join('')}</select><button onclick="vqAddAll()">＋ أضف الكل</button><button onclick="vqClr()">🗑 مسح</button><button class="on" onclick="vqPlay()">▶ تشغيل الكل</button><button class="vqcb" onclick="vqCol()" title="تنزيل الشريط لتحت / رفعه">${S.vqc?'▴ رفع الشريط':'▾ تنزيل الشريط'}</button></div><div class="prtr">${L.length?L.map((e,i)=>{const p=plOf(t,e.pl),g=db.gks.find(x=>x.id==e.gk)||{},rc=prRC(e),nm=p?plLbl(p):'🧤#'+esc(g.num||'-');return `<div class="psg ${SEL==e.id?'sel':''}${p?'':' nopl'}" style="--r:${e.r=='m'?'#00E5FF':rc};width:${Math.max(128,Math.round((e.v.b-e.v.a)*16))}px" onclick="playClip('${e.id}')"><b>${p?`<i class="pd" style="background:${plColor(t,e.pl)||'#94a3b8'}"></i>`:''}${nm}</b><span>${R[e.r]||''} · ${fmt(e.v.a)}</span>${p?'':`<em class="psl" role="button" onclick="event.stopPropagation();vdOpen('${e.id}')">👤 اربط لاعب</em>`}<div class="psb"><button onclick="event.stopPropagation();vqMv('${e.id}',-1)" ${i?'':'disabled'} aria-label="أبكر">◀</button><button onclick="event.stopPropagation();vqMv('${e.id}',1)" ${i<L.length-1?'':'disabled'} aria-label="أبعد">▶</button><button onclick="event.stopPropagation();vqAdd('${e.id}')" aria-label="حذف">✕</button></div></div>`}).join(''):'<div class="mut" style="padding:18px">دوس «＋ تسلسل» على أي لقطة في القايمة (أو «أضف كل اللقطات») لتظهر هنا، وبعدها رتّبها وشغّلها كلها ورا بعض.</div>'}</div>`;const n=el.querySelector('.prtr');if(n)n.scrollLeft=x0;try{prDragInit()}catch(e){}}
+el.innerHTML=`<div class="prth"><b>التسلسل</b><select onchange="vqAuto(this.value);this.value=''" aria-label="ترتيب تلقائي"><option value="">🔀 ترتيب تلقائي…</option>${PRS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><span class="mut">${L.length} مقطع · ${fmt(dur)} · ${sv} تصدي · ${gl} هدف</span><span style="flex:1"></span><select onchange="vqAdd(this.value);this.value=''" aria-label="إضافة لقطة"><option value="">＋ إضافة لقطة…</option>${m.ev.filter(e=>e.v&&!(m.seq||[]).includes(e.id)).sort((a,b)=>a.v.t-b.v.t).map(e=>{const p=plOf(t,e.pl);return `<option value="${e.id}">${fmt(e.v.t)} · ${p?plLbl(p):'—'} · ${R[e.r]||''}</option>`}).join('')}</select><button onclick="vqAddAll()">＋ أضف الكل</button><button onclick="vqClr()">🗑 مسح</button><button class="on" onclick="vqPlay()">▶ تشغيل الكل</button><button class="vqcb" onclick="vqCol()" title="تنزيل الشريط لتحت / رفعه">${S.vqc?'▴ رفع الشريط':'▾ تنزيل الشريط'}</button></div><div class="prtr">${L.length?L.map((e,i)=>{const p=plOf(t,e.pl),g=db.gks.find(x=>x.id==e.gk)||{},rc=prRC(e),nm=p?plLbl(p):'🧤#'+esc(g.num||'-');const dd=e.v.b-e.v.a,th=thGet(e.id),sl=SEL==e.id;return `<div class="psg cl2 ${sl?'sel':''}${p?'':' nopl'}" data-id="${e.id}" style="--r:${e.r=='m'?'#00E5FF':rc};width:${thW(dd)}px" onclick="playClip('${e.id}')"><div class="fs"${th?` style="background-image:url(${th})"`:''}><span class="nm">${p?`<i class="pd" style="background:${plColor(t,e.pl)||'#94a3b8'}"></i>`:''}${nm}</span>${p?'':`<em class="psl" role="button" onclick="event.stopPropagation();vdOpen('${e.id}')">👤 اربط لاعب</em>`}<u class="du">${dd.toFixed(1)}s</u>${sl?'<i class="pth l" data-s="a"></i><i class="pth r" data-s="b"></i>':''}</div><div class="rb"><span>${R[e.r]||''}</span><small>${fmt(e.v.a)}</small></div><div class="psb"><button onclick="event.stopPropagation();vqMv('${e.id}',-1)" ${i?'':'disabled'} aria-label="أبكر">◀</button><button onclick="event.stopPropagation();vqMv('${e.id}',1)" ${i<L.length-1?'':'disabled'} aria-label="أبعد">▶</button><button onclick="event.stopPropagation();vqAdd('${e.id}')" aria-label="حذف">✕</button></div></div>`}).join(''):'<div class="mut" style="padding:18px">دوس «＋ تسلسل» على أي لقطة في القايمة (أو «أضف كل اللقطات») لتظهر هنا، وبعدها رتّبها وشغّلها كلها ورا بعض.</div>'}</div>`;const n=el.querySelector('.prtr');if(n)n.scrollLeft=x0;try{prDragInit()}catch(e){}try{thKick()}catch(e){}}
 function appRefresh(){try{toast(T3('بيحمّل أحدث نسخة…','Loading the latest version…','Chargement de la dernière version…'))}catch(e){}setTimeout(()=>{try{location.replace(location.pathname+'?r='+Date.now())}catch(e){location.reload()}},250)}
 let PRG=null,PRO={id:null,t:null};
 function prTopRender(){let el=$('prtop');if(S.tab!='pr'){if(el)el.remove();document.body.classList.remove('prld');{const dr=$('drw'),vd=$('vid');if(dr&&vd&&dr.parentNode!==vd)vd.appendChild(dr)}return}const T=db.teams||[],t=prT(),mn=$('main');if(!mn)return;if(!el){el=document.createElement('div');el.id='prtop';el.className='noprint';mn.parentNode.insertBefore(el,mn)}
@@ -3841,7 +3887,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (197)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (198)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
