@@ -373,6 +373,9 @@ body.prhid #stage:not(:has(#vlp)):after{content:'اختر لقطة من المك
 .cl2 .pth.l{left:0;border-radius:6px 0 0 6px}.cl2 .pth.r{right:0;border-radius:0 6px 6px 0}
 .cl2 .pth:after{content:'';position:absolute;top:50%;left:5px;width:3px;height:20px;margin-top:-10px;background:#6b5600;border-radius:2px}
 body.vmx .vdp{z-index:9100;max-height:56vh}
+#shal{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9500;max-width:min(560px,92vw);background:linear-gradient(180deg,#3a2a08,#241805);border:2px solid #FFB020;border-radius:14px;padding:12px 44px 12px 14px;color:#fff;font-size:15px;line-height:1.6;box-shadow:0 10px 36px rgba(0,0,0,.7);direction:rtl}
+#shal .sht{font-weight:800;color:#FFB020;margin-bottom:2px}#shal b{color:#ffd54a}
+#shal .shx{position:absolute;top:6px;left:6px;min-width:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:18px;padding:0}
 </style></head><body><div id="gksplash" aria-hidden="true"><style>
 #gksplash{position:fixed;inset:0;z-index:2147483000;background:#00000a;transition:opacity .5s ease;overflow:hidden}
 #gksplash .gkst{--w:min(100vw,56.25vh);position:absolute;left:50%;transform:translateX(-50%);width:var(--w);height:calc(var(--w)*16/9);top:max(0px,calc((100vh - var(--w)*16/9)*.4))}
@@ -485,7 +488,17 @@ const lvEl=c=>c.el+(c.run?(Date.now()-c.st)/1000:0),lvFmt=x=>{x=Math.max(0,Math.
 const lvOff=(m,h)=>{let o=0;for(let k=1;k<h;k++)o+=lvClk(m,k).dur*60;return o},lvGt=m=>Math.floor(lvEl(lvClk(m))+lvOff(m,S.half));
 function lvEv(m,r,o){o=o||{};if(!S.gk&&db.gks.length)S.gk=mGks(curM())[0].id;const t=teamOf(m),p=t&&S.pl?t.pl.find(x=>x.id==S.pl):null;let z=S.zone||null,zb=S.zone?S.zb||null:null;if(p&&p.pos&&z!='P7'&&z!='FB'){z=lvZ(p.pos)}
 const sh=r=='s'||r=='g',pn=!!S.pen&&'sgo'.includes(r);if(pn){z='P7';zb=null}return{id:uid(),pen:pn?1:0,fb:S.fb&&!pn?1:0,gk:S.gk||null,h:S.half,z,zb,cz:pn?null:(S.zone||null),px:S.zone&&!pn?S.px:null,py:S.zone&&!pn?S.py:null,c:sh?S.corner:null,oz:r=='o'&&S.oz!=null?S.oz:null,r,pl:p?p.id:null,pn:p?p.num:null,pp:p?p.pos:null,t:Date.now(),gt:lvGt(m)}}
-function lvPush(m,e,msg){m.ev.push(e);S.zone=null;S.zs=null;S.zb=null;S.px=null;S.py=null;S.corner=null;S.oz=null;S.pl=null;S.pen=false;S.fb=false;S.miss=0;save();try{render()}catch(x){toast('خطأ في العرض: '+x.message)}toast(msg+' · '+lvFmt(e.gt))}
+
+/* repeat-shot reminder (live tab): same player + same zone + same corner, 3rd time or more */
+function shKey(e){if(!e||!e.pl||!e.z)return null;if((e.r=='s'||e.r=='g')&&e.c!=null)return e.pl+'|'+e.z+'|c'+e.c;if(e.r=='o'&&e.oz!=null)return e.pl+'|'+e.z+'|o'+e.oz;return null}
+function shAlert(m,e){const k=shKey(e);if(!k)return;const L=m.ev.filter(x=>shKey(x)==k);if(L.length<3)return;const t=teamOf(m),p=t&&t.pl.find(x=>x.id==e.pl);
+ const pn=p?('رقم '+p.num+(p.name?' ('+p.name+')':'')):'اللاعب',zn=Z[e.z]||e.z,out=e.r=='o',cn=out?OZ[e.oz]:C[e.c];
+ const sv=L.filter(x=>x.r=='s').length,gl=L.filter(x=>x.r=='g').length,ot=L.filter(x=>x.r=='o').length;
+ const det=out?'':' ('+(sv?sv+' تصدي':'')+(sv&&gl?' · ':'')+(gl?gl+' هدف':'')+')';
+ let b=document.getElementById('shal');if(!b){b=document.createElement('div');b.id='shal';b.setAttribute('role','alert');document.body.appendChild(b)}
+ b.innerHTML='<button class="shx" aria-label="إغلاق" onclick="document.getElementById(\'shal\').remove()">✕</button><div class="sht">⚠ تنبيه: تسديد متكرر</div><div>اللاعب <b></b> سدّد <b class="shn"></b> مرات من <b class="shz"></b> '+(out?'خارج المرمى في':'في الزاوية')+' <b class="shc"></b><span class="shd"></span></div>';
+ b.querySelector('b').textContent=pn;b.querySelector('.shn').textContent=L.length;b.querySelector('.shz').textContent=zn;b.querySelector('.shc').textContent=cn;b.querySelector('.shd').textContent=det}
+function lvPush(m,e,msg){m.ev.push(e);S.zone=null;S.zs=null;S.zb=null;S.px=null;S.py=null;S.corner=null;S.oz=null;S.pl=null;S.pen=false;S.fb=false;S.miss=0;save();try{render()}catch(x){toast('خطأ في العرض: '+x.message)}toast(msg+' · '+lvFmt(e.gt));try{shAlert(m,e)}catch(x){}}
 function lvNeed(r){const m=curM(),t=teamOf(m),n=[];if(t&&t.pl.length&&!S.pl)n.push('اللاعب');if(r=='E'||r=='e')return n;if(!S.zone&&!(S.pen&&'sgo'.includes(r)))n.push('منطقة التصويب على الملعب');if(r=='s'||r=='g'){if(S.corner==null)n.push('مكان التصويب في المرمى')}else if(r=='o'){if(S.oz==null)n.push('مكان التصويب خارج المرمى')}return n}
 function lvDo(r,fn){try{const m=curM();if(!m)return;if(!db.gks.length){toast('أضف حارساً أولاً');return}if(!S.gk)S.gk=mGks(m)[0].id;const n=lvNeed(r);if(n.length){S.miss=1;try{render()}catch(e){}toast('ناقص: '+n.join(' · '));return}S.miss=0;fn(m)}catch(e){toast('تعذّر التسجيل: '+(e&&e.message||e))}}
 function rec(r){if(S.pen&&r=='b'){toast('ضربة الجزاء: اختر هدف أو تصدي أو خارج');return}lvDo(r,m=>{lvPush(m,lvEv(m,r),(S.pen?'ضربة جزاء · ':S.fb?'فاست بريك · ':'')+(r=='s'?'تصدي ✓':r=='g'?'هدف':r=='b'?'عارضة':'خارج المرمى'))})}
@@ -3889,7 +3902,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (201)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (202)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
