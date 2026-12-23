@@ -998,20 +998,23 @@ try{const W=794,PH=1123,TOP=100,BOT=36,CH=PH-TOP-BOT,SC=2,css=[...document.query
 const bcs=getComputedStyle(document.body);
 const baseCl=el.cloneNode(true);baseCl.classList.remove('rept');baseCl.querySelectorAll('.noprint,button,script').forEach(n=>n.remove());
 const prs=[...baseCl.querySelectorAll('.plrep')],segs=[];
-if(prs.length){const P=prs[0].parentNode;[...P.children].forEach((c,i)=>c.setAttribute('data-ix',i));P.setAttribute('data-pp','1');const kids=[...P.children],f=kids.indexOf(prs[0]),l=kids.indexOf(prs[prs.length-1]);
-segs.push({keep:kids.slice(0,f),card:0,first:1});prs.forEach(p=>segs.push({keep:[p],card:1}));if(kids.length>l+1)segs.push({keep:kids.slice(l+1),card:0})}
+if(prs.length){const P=prs[0].parentNode;[...P.children].forEach((c,i)=>c.setAttribute('data-ix',i));P.setAttribute('data-pp','1');const kids=[...P.children],f=kids.indexOf(prs[0]),l=kids.indexOf(prs[prs.length-1]);segs.push({keep:kids.slice(0,f),card:1,first:1});prs.forEach(p=>segs.push({keep:[p],card:1}));kids.slice(l+1).forEach(k=>segs.push({keep:[k],card:0}))}
 else segs.push({keep:null,card:0,first:1});
 const rendSeg=async sg=>{const cl=baseCl.cloneNode(true);if(sg.keep){const P=cl.matches('[data-pp]')?cl:cl.querySelector('[data-pp]'),ks=new Set(sg.keep.map(n=>n.getAttribute('data-ix')));[...P.children].forEach(c=>{if(!ks.has(c.getAttribute('data-ix')))c.remove()});if(!sg.first&&P!==cl){[...cl.children].forEach(c=>{if(c!==P&&!c.contains(P))c.remove()})}}
-const host=document.createElement('div');host.className='w';host.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;background:#fff;color:#111;margin:0;padding:0;max-width:none;direction:'+(document.documentElement.dir||'rtl');host.appendChild(cl);document.body.appendChild(host);const H=Math.max(60,Math.ceil(host.scrollHeight))+30;
+const host=document.createElement('div');host.className='w';host.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;background:#fff;color:#111;margin:0;padding:0;max-width:none;direction:'+(document.documentElement.dir||'rtl');host.appendChild(cl);document.body.appendChild(host);const H0=Math.max(30,Math.ceil(host.scrollHeight)),H=H0+(sg.card||H0>CH*.5?36:10);
 const wrap=document.createElement('div');wrap.setAttribute('xmlns','http://www.w3.org/1999/xhtml');wrap.setAttribute('dir',document.documentElement.dir||'rtl');wrap.setAttribute('class','w');wrap.style.cssText='width:'+W+'px;background:#fff;color:#111;margin:0;padding:0;max-width:none;font-family:'+bcs.fontFamily+';font-size:'+bcs.fontSize+';line-height:'+bcs.lineHeight+';';const sty=document.createElement('style');sty.textContent=css+'\nbody{background:#fff}.noprint{display:none!important}';wrap.appendChild(sty);wrap.appendChild(cl);
 const xml=new XMLSerializer().serializeToString(wrap);host.remove();
 const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="100%" height="100%">'+xml+'</foreignObject></svg>';
 const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('تعذر رسم التقرير'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});return{img,H,card:sg.card}};
 const rs=[];for(const sg of segs)rs.push(await rendSeg(sg));
 const lg=new Image();await new Promise(r=>{lg.onload=lg.onerror=r;lg.src=LOGO_SRC});const cc=CO(),cLogo=await coLoad(cc.logo),cPh=await coLoad(cc.photo),hasC=!!(cc.name||cc.club||cLogo||cPh);
-const plan=[];const fit=segs.length>1;rs.forEach(r=>{if(fit&&r.H<=CH*1.7){plan.push({r,y:0,h:r.H,sc:Math.min(1,CH/r.H)})}else{for(let y=0;y<r.H;y+=CH)plan.push({r,y,h:Math.min(CH,r.H-y),sc:1})}});const np=plan.length,pages=[];
+const plan=[];{const fit=segs.length>1;let cur=[],used=0;const flush=()=>{if(cur.length)plan.push(cur);cur=[];used=0};
+rs.forEach(r=>{if(!fit){for(let y=0;y<r.H;y+=CH)plan.push([{r,y,h:Math.min(CH,r.H-y),sc:1,dy:0}]);return}
+if(r.card||r.H>CH){flush();if(r.H<=CH*1.7)plan.push([{r,y:0,h:r.H,sc:Math.min(1,CH/r.H),dy:0}]);else for(let y=0;y<r.H;y+=CH)plan.push([{r,y,h:Math.min(CH,r.H-y),sc:1,dy:0}]);return}
+if(used+r.H>CH)flush();cur.push({r,y:0,h:r.H,sc:1,dy:used});used+=r.H});flush()}
+const np=plan.length,pages=[];
 for(let k=0;k<np;k++){const c=document.createElement('canvas');c.width=W*SC;c.height=PH*SC;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(SC,SC);
-{const pp=plan[k],dw=W*pp.sc;x.drawImage(pp.r.img,0,pp.y,W,pp.h,(W-dw)/2,TOP,dw,pp.h*pp.sc)}
+plan[k].forEach(pp=>{const dw=W*pp.sc;x.drawImage(pp.r.img,0,pp.y,W,pp.h,(W-dw)/2,TOP+pp.dy,dw,pp.h*pp.sc)})
 x.fillStyle='#0b131e';x.fillRect(0,0,W,86);if(lg.naturalWidth){const lh=70,lw2=Math.round(lh*lg.naturalWidth/lg.naturalHeight);x.save();x.beginPath();(x.roundRect||x.rect).call(x,W-lw2-14,8,lw2,lh,8);x.clip();x.drawImage(lg,W-lw2-14,8,lw2,lh);x.restore();x.fillStyle='#fff';x.font='bold 26px sans-serif';x.textAlign='right';x.fillText('GK Vision',W-lw2-26,52)}
 if(!hasC){x.fillStyle='#7fe9ff';x.font='12px sans-serif';x.textAlign='left';x.fillText('Handball Goalkeeping Analytics',14,48)}else{let cx=14;if(cLogo){const q=Math.min(52/cLogo.naturalWidth,46/cLogo.naturalHeight),w=cLogo.naturalWidth*q,h=cLogo.naturalHeight*q;x.drawImage(cLogo,cx,43-h/2,w,h);cx+=w+8}if(cPh){x.save();x.beginPath();x.arc(cx+23,43,23,0,7);x.clip();x.drawImage(cPh,cx,20,46,46);x.restore();cx+=54}x.textAlign='left';x.fillStyle='#fff';x.font='bold 15px sans-serif';if(cc.name)x.fillText(cc.name,cx,cc.club?38:48);x.fillStyle='#7fe9ff';x.font='12px sans-serif';if(cc.club)x.fillText(cc.club,cx,cc.name?56:48)}
 x.fillStyle='#777';x.font='11px sans-serif';x.textAlign='center';x.fillText('GK Vision · '+(k+1)+' / '+np,W/2,PH-14);
@@ -4013,7 +4016,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (206)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (207)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
