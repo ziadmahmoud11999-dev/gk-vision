@@ -4052,6 +4052,7 @@ async function gaLoad(q){
    GP={};GV={};
    p.docs.forEach(d=>{GP[d.id]=JSON.parse(JSON.stringify(d.data()||{}))});
    v.docs.forEach(d=>{GV[d.id]=JSON.parse(JSON.stringify(d.data()||{}))});
+   if(SY=='cloud'&&UID){const mine={},adopt=[];for(const k in GP){const d=GP[k];if(d.ow==UID)mine[k]=d;else if(!d.ow&&ROLE=='admin'){d.ow=UID;mine[k]=d;adopt.push(k)}}GP=mine;const ids=new Set(Object.keys(mine).filter(k=>k.slice(0,2)=='a_').map(k=>k.slice(2))),gv={};for(const k in GV)if(ids.has(String(k).split('__')[0]))gv[k]=GV[k];GV=gv;(async()=>{for(const k of adopt){try{await CDB.collection('gkp').doc(k).set(GP[k])}catch(e){}}})()}
   }else{const L=db.ga=db.ga||{p:{},v:{}};GP=L.p;GV=L.v}
   GAE=''
  }catch(e){GAE=String(e&&e.message||e)}
@@ -4061,6 +4062,7 @@ async function gaLoad(q){
  if(!q||(!S.gaf&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))){if(!(q&&S.gv)){const y=scrollY,ap=document.getElementById('app');if(ap)ap.style.minHeight=ap.offsetHeight+'px';render();window.scrollTo(0,y);requestAnimationFrame(()=>{window.scrollTo(0,y);if(ap)ap.style.minHeight=''})}}
 }
 async function gaW(c,id,o){
+ if(c=='gkp'&&o&&!o.ow&&SY=='cloud'&&UID)o.ow=UID;
  if(gaCloud()){const r=CDB.collection(c).doc(id);if(o===null)await r.delete();else await r.set(o)}
  if(c=='gkp'){if(o===null)delete GP[id];else GP[id]=o}else if(c=='gkv'){if(o===null)delete GV[id];else GV[id]=o}else if(c=='gkb'){GBC[id]=o===null?undefined:o.t;if(!gaCloud()){const L=db.ga=db.ga||{p:GP,v:GV};L.b=L.b||{};if(o===null)delete L.b[id];else L.b[id]=o.t}}
  if(!gaCloud())save()
@@ -4532,7 +4534,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (226)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (227)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
