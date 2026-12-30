@@ -414,11 +414,11 @@ let pA=null,pF=null,au=null,fs=null,auth=null,fdb=null,app=null,lsn=null,fba=nul
 const tw=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 function loadAuth(){return pA||(pA=(async()=>{fba=fba||await import(B+'firebase-app.js');au=au||await import(B+'firebase-auth.js');app=app||fba.initializeApp(CFG);auth=auth||au.getAuth(app);if(!lsn)lsn=new Promise(r=>{let f=0;au.onAuthStateChanged(auth,u=>{G.user=u||null;if(!f){f=1;r()}})});await tw(lsn,25000);G.ready=true;G.au=au;G.auth=auth;return au})().catch(e=>{pA=null;throw e}))}
 function loadFs(){return pF||(pF=(async()=>{await loadAuth();fs=fs||await import(B+'firebase-firestore.js');if(!fdb){try{fdb=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){fdb=fs.getFirestore(app)}}return fs})().catch(e=>{pF=null;throw e}))}
-const enc=(d,p)=>{const o={j:JSON.stringify(d)};if(p.indexOf('gkf/')==0){o.s=String(d.s||'');o.exp=+d.exp||0}else if(p.indexOf('gki/')==0){o.days=+d.days||0}return o};
+const enc=(d,p)=>{const o={j:JSON.stringify(d)};if(p.indexOf('gkf/')==0){o.s=String(d.s||'');o.exp=+d.exp||0}else if(p.indexOf('gki/')==0){o.days=+d.days||0}else if((p.indexOf('gkp/')==0||p.indexOf('gkv/')==0)&&d&&d.ow){o.ow=String(d.ow)}return o};
 const dec=s=>{const x=s.data();if(!x)return x;if(typeof x.j=='string'){try{return JSON.parse(x.j)}catch(e){}}return x};
 const wrap=s=>({id:s.id,exists:s.exists(),data:()=>dec(s),metadata:s.metadata});
 function dref(p){const r=fs.doc(fdb,p);return{id:r.id,get:async()=>wrap(await fs.getDoc(r)),set:async d=>{if(d==null)return fs.deleteDoc(r);return fs.setDoc(r,enc(d,p))},update:async d=>{const c=await fs.getDoc(r),o=c.exists()?(dec(c)||{}):{};return fs.setDoc(r,enc(Object.assign(o,d),p))},delete:async()=>fs.deleteDoc(r)}}
-function cref(p){const r=fs.collection(fdb,p);return{doc:id=>dref(p+'/'+id),get:async()=>{const s=await fs.getDocs(r);return{docs:s.docs.map(wrap),empty:s.empty,size:s.size,metadata:s.metadata}}}}
+function cref(p){const r=fs.collection(fdb,p);return{doc:id=>dref(p+'/'+id),get:async()=>{const s=await fs.getDocs(r);return{docs:s.docs.map(wrap),empty:s.empty,size:s.size,metadata:s.metadata}},where:(f,o,v)=>({get:async()=>{const s=await fs.getDocs(fs.query(r,fs.where(f,o,v)));return{docs:s.docs.map(wrap),empty:s.empty,size:s.size,metadata:s.metadata}}})}}
 const dbNS={collection:cref,doc:dref};
 async function adminUid(){if(G.admin!==undefined)return G.admin;try{const s=await fs.getDoc(fs.doc(fdb,'config/admin'));G.admin=s.exists()?(s.data().uid||null):null}catch(e){G.admin='err'}return G.admin}
 const userNS={id:async()=>G.user.uid,me:async()=>({name:G.user.displayName||G.user.email||'',email:G.user.email||''}),isOwner:async()=>{await adminUid();return G.admin===G.user.uid},canEdit:async()=>false};
@@ -4045,14 +4045,17 @@ function gaSees(a,i){if(!a||!i)return false;const p=a.perm||{};if(p.rp===0&&(i.k
 const gaVis=a=>gaItems().filter(i=>gaSees(a,i));
 const gaSeen=(a,i)=>{const r=gaRecOf(a.id,i.id);return !!(r&&r.c>0)};
 const gaUnseen=a=>gaVis(a).filter(i=>!gaSeen(a,i));
+async function gaFetch(){
+ const cp=x=>JSON.parse(JSON.stringify(x||{})),dd=async(c,id)=>{try{const s=await CDB.collection(c).doc(id).get();return s.exists?cp(s.data()):null}catch(e){return undefined}};
+ const pk=(P,V)=>[p=>p.docs.forEach(d=>{P[d.id]=cp(d.data())}),v=>v.docs.forEach(d=>{V[d.id]=cp(d.data())})];
+ if(SY=='gk'){const lid=gaLinkId();if(lid){const a=await dd('gkp','a_'+lid);if(a&&Array.isArray(a.vis)){const P={['a_'+lid]:a},V={};await Promise.all([dd('gkp','s_'+lid).then(x=>{if(x)P['s_'+lid]=x}),...a.vis.map(async id=>{const i=await dd('gkp','i_'+id);if(i)P['i_'+id]=i;const r=await dd('gkv',lid+'__'+id);if(r)V[lid+'__'+id]=r})]);return[P,V]}}}
+ if(SY=='cloud'&&UID&&ROLE!='admin'){try{const q=async c=>{const col=CDB.collection(c);return col.where?await col.where('ow','==',UID).get():await col.get()};const [p,v]=await Promise.all([q('gkp'),q('gkv')]),P={},V={},f=pk(P,V);f[0](p);f[1](v);return[P,V]}catch(e){}}
+ const [p,v]=await Promise.all([CDB.collection('gkp').get(),CDB.collection('gkv').get()]),P={},V={},f=pk(P,V);f[0](p);f[1](v);return[P,V]}
 async function gaLoad(q){
  try{
   if(gaCloud()){
-   const [p,v]=await Promise.all([CDB.collection('gkp').get(),CDB.collection('gkv').get()]);
-   GP={};GV={};
-   p.docs.forEach(d=>{GP[d.id]=JSON.parse(JSON.stringify(d.data()||{}))});
-   v.docs.forEach(d=>{GV[d.id]=JSON.parse(JSON.stringify(d.data()||{}))});
-   if(SY=='cloud'&&UID){const mine={},adopt=[];for(const k in GP){const d=GP[k];if(d.ow==UID)mine[k]=d;else if(!d.ow&&ROLE=='admin'){d.ow=UID;mine[k]=d;adopt.push(k)}}GP=mine;const ids=new Set(Object.keys(mine).filter(k=>k.slice(0,2)=='a_').map(k=>k.slice(2))),gv={};for(const k in GV)if(ids.has(String(k).split('__')[0]))gv[k]=GV[k];GV=gv;(async()=>{for(const k of adopt){try{await CDB.collection('gkp').doc(k).set(GP[k])}catch(e){}}})()}
+   const R=await gaFetch();GP=R[0];GV=R[1];
+   if(SY=='cloud'&&UID){const mine={},adopt=[];for(const k in GP){const d=GP[k];if(d.ow==UID)mine[k]=d;else if(!d.ow&&ROLE=='admin'){d.ow=UID;mine[k]=d;adopt.push(k)}}GP=mine;try{const fk='gkow1_'+UID;if(window.GKFB&&!localStorage.getItem(fk)){for(const k of Object.keys(mine))if(!adopt.includes(k))adopt.push(k);adopt.__fk=fk}}catch(e){}const ids=new Set(Object.keys(mine).filter(k=>k.slice(0,2)=='a_').map(k=>k.slice(2))),gv={};for(const k in GV)if(ids.has(String(k).split('__')[0]))gv[k]=GV[k];GV=gv;(async()=>{let ok=1;for(const k of adopt){try{await CDB.collection('gkp').doc(k).set(GP[k])}catch(e){ok=0}}if(ok&&adopt.__fk)try{localStorage.setItem(adopt.__fk,'1')}catch(e){}})()}
   }else{const L=db.ga=db.ga||{p:{},v:{}};GP=L.p;GV=L.v}
   GAE=''
  }catch(e){GAE=String(e&&e.message||e)}
@@ -4065,7 +4068,7 @@ async function gaW(c,id,o){
  if(c=='gkp'&&o&&!o.ow&&SY=='cloud'&&UID)o.ow=UID;
  if(gaCloud()){const r=CDB.collection(c).doc(id);if(o===null)await r.delete();else await r.set(o)}
  if(c=='gkp'){if(o===null)delete GP[id];else GP[id]=o}else if(c=='gkv'){if(o===null)delete GV[id];else GV[id]=o}else if(c=='gkb'){GBC[id]=o===null?undefined:o.t;if(!gaCloud()){const L=db.ga=db.ga||{p:GP,v:GV};L.b=L.b||{};if(o===null)delete L.b[id];else L.b[id]=o.t}}
- if(!gaCloud())save()
+ if(!gaCloud())save();else if(c=='gkp'&&SY=='cloud'&&/^(i|a)_/.test(id))try{gaSyncQ()}catch(e){}
 }
 async function gaHash(pw,salt){try{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:60000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;const s=salt+'|'+pw;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'f'+(h>>>0).toString(16)}}
 
@@ -4077,7 +4080,7 @@ function gaRepData(g){let R=[];try{(db.matches||[]).forEach(m=>{const ev=gEv(m).
 function gaErData(g){return(g.er||[]).map(e=>({id:e.id,t:e.t,d:e.d||'',mo:e.mo||''})).sort((x,y)=>String(y.d).localeCompare(String(x.d)))}
 let GSYT=0,GSYB=false;setTimeout(()=>{try{gaSyncQ()}catch(e){}},9000);
 function gaSyncQ(){if(!(SY=='cloud'||SY=='local'))return;clearTimeout(GSYT);GSYT=setTimeout(gaSyncAll,1500)}
-async function gaSyncAll(){if(GSYB||!(SY=='cloud'||SY=='local')||!ft('ga'))return;GSYB=true;try{if(!GAOK)await gaLoad(1);for(const a of gaAccs()){const g=a.gid&&(db.gks||[]).find(x=>x.id==a.gid),p=a.perm||{},st=g&&p.st?gaStData(g):null,er=g&&p.er?gaErData(g):null,rp=g&&p.st?gaRepData(g):null,cur=GP['s_'+a.id];if(!st&&!er){if(cur)await gaW('gkp','s_'+a.id,null);continue}const sig=JSON.stringify([st,er,rp]),was=cur?JSON.stringify([cur.st||null,cur.er||null,cur.rp||null]):null;if(sig!==was)await gaW('gkp','s_'+a.id,{id:a.id,at:Date.now(),...(st?{st}:{}),...(er?{er}:{}),...(rp&&rp.length?{rp}:{})})}}catch(e){}GSYB=false}
+async function gaSyncAll(){if(GSYB||!(SY=='cloud'||SY=='local')||!ft('ga'))return;GSYB=true;try{if(!GAOK)await gaLoad(1);if(SY=='cloud')for(const a of gaAccs()){const v=gaVis(a).map(i=>i.id).sort();if(!Array.isArray(a.vis)||JSON.stringify(v)!==JSON.stringify(a.vis.slice().sort())){a.vis=v;await gaW('gkp','a_'+a.id,a)}}for(const a of gaAccs()){const g=a.gid&&(db.gks||[]).find(x=>x.id==a.gid),p=a.perm||{},st=g&&p.st?gaStData(g):null,er=g&&p.er?gaErData(g):null,rp=g&&p.st?gaRepData(g):null,cur=GP['s_'+a.id];if(!st&&!er){if(cur)await gaW('gkp','s_'+a.id,null);continue}const sig=JSON.stringify([st,er,rp]),was=cur?JSON.stringify([cur.st||null,cur.er||null,cur.rp||null]):null;if(sig!==was)await gaW('gkp','s_'+a.id,{id:a.id,at:Date.now(),...(st?{st}:{}),...(er?{er}:{}),...(rp&&rp.length?{rp}:{})})}}catch(e){}GSYB=false}
 /* goalkeeper side: read-only */
 function gaMine(a){const p=a.perm||{};if(!p.st&&!p.er)return '';const g=a.gid&&(db.gks||[]).find(x=>x.id==a.gid),d=S.pv&&g?{st:p.st?gaStData(g):null,er:p.er?gaErData(g):null,rp:p.st?gaRepData(g):null}:(GP['s_'+a.id]||{});let h='',RH='';
  if(p.st){const R=d.st||[];h+='<div class="card"><h3 style="margin-top:0">📊 إحصائياتي في الماتشات</h3>';if(!R.length)h+='<div class="mut">لسه مفيش إحصائيات مسجّلة.</div>';else{const S0=R.reduce((t,r)=>({s:t.s+r.s,g:t.g+r.g,x:t.x+r.x,b:t.b+r.b}),{s:0,g:0,x:0,b:0}),tp=S0.s+S0.g?Math.round(100*S0.s/(S0.s+S0.g)):null;h+=`<div class="lvst" style="margin-bottom:8px"><span>ماتشات: ${R.length}</span><span class="ok">تصديات: ${S0.s}</span><span class="bad">أهداف: ${S0.g}</span><span>نسبة التصدي: ${pct(tp)}</span></div><div style="overflow-x:auto"><table><tr><th>التاريخ</th><th>ضد</th><th>تصدي</th><th>هدف</th><th>النسبة</th><th>خارج</th><th>عارضة</th></tr>${R.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.o)}</td><td>${r.s}</td><td>${r.g}</td><td>${pct(r.p)}</td><td>${r.x}</td><td>${r.b}</td></tr>`).join('')}</table></div>`}h+='</div>';const RP=d.rp||[];if(RP.length)RH+='<div class="card gark"><h3 style="margin-top:0">📄 تقريري التفصيلي لكل ماتش</h3><div class="mut" style="margin-bottom:6px">كل الماتشات مقفولة. اضغط على الماتش اللي عايزه عشان تشوف تحليلك فيه: نقاط الضعف والقوة، المناطق والزوايا، وخريطة المرمى، واللاعبين اللي صوّبوا عليك.</div>'+RP.map(r=>`<details class="gard"><summary><b>ضد ${esc(r.o)}</b> · ${esc(r.d)}</summary><div class="gardb">${r.h}</div></details>`).join('')+'</div>'}
@@ -4096,11 +4099,12 @@ function gaPic(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new Fil
 function gaNew(){S.gaf={id:null,name:'',num:'',cat:CATS[0],pw:'',photo:'',gid:'',ph:''};render()}
 function gaEdit(id){const a=gaAcc(id);S.gaf={id,name:a.name,num:a.num||'',cat:a.cat||CATS[0],pw:'',photo:a.photo||'',gid:a.gid||'',ph:a.ph||''};render()}
 function gaPick(v){const g=db.gks.find(x=>x.id==v),f=S.gaf;f.gid=v;if(g){f.name=g.name;f.num=g.num||'';f.cat=g.cat||f.cat}render()}
+const gaSid=()=>{try{const b=new Uint8Array(12);crypto.getRandomValues(b);return [...b].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,16)}catch(e){return uid()+uid()}};
 async function gaSave(){const f=S.gaf;if(!f)return;const nm=(f.name||'').trim();if(!nm){toast('أدخل اسم الحارس');return}
  if(!f.id&&(f.pw||'').length<4){toast('كلمة السر 4 أحرف أو أرقام على الأقل');return}
  if(f.pw&&f.pw.length<4){toast('كلمة السر 4 أحرف أو أرقام على الأقل');return}
  if(gaAccs().some(x=>x.id!=f.id&&x.name.trim()==nm)){toast('يوجد حساب بنفس الاسم');return}
- const id=f.id||uid(),old=gaAcc(id)||{};const a={...old,id,name:nm,num:f.num||'',cat:f.cat,gid:f.gid||null,photo:f.photo||'',ph:String(f.ph||'').replace(/[^\d]/g,''),perm:old.perm||{cat:1,xc:[],it:[],ex:[]},at:old.at||Date.now()};
+ const id=f.id||gaSid(),old=gaAcc(id)||{};const a={...old,id,name:nm,num:f.num||'',cat:f.cat,gid:f.gid||null,photo:f.photo||'',ph:String(f.ph||'').replace(/[^\d]/g,''),perm:old.perm||{cat:1,xc:[],it:[],ex:[]},at:old.at||Date.now()};
  if(f.pw){a.salt=uid()+uid();a.h=await gaHash(f.pw,a.salt)}
  try{await gaW('gkp','a_'+id,a)}catch(e){toast('تعذر الحفظ: '+(e&&e.message||e));return}
  S.gaf=null;S.gaOpen=id;toast(f.id?'تم تحديث الحساب':'تم إنشاء الحساب');render()}
@@ -4196,7 +4200,7 @@ function gaHome(a){const vis=gaVis(a);let h='';
 function gaViewUI(a,i){return `<div class="row noprint" style="margin-bottom:8px"><button onclick="gaClose()">→ رجوع</button><b style="align-self:center">${esc(i.t)}</b></div>${i.k=='vid'?`<div class="card"><video id="gavv" controls playsinline preload="metadata" src="${esc(i.url||'')}" style="width:100%;max-height:70vh;background:#000;border-radius:10px"></video><div class="mut" id="gast" style="margin-top:6px"></div></div>`:`<div class="card" style="padding:6px"><div id="gafw" class="mut">جارٍ التحميل…</div><iframe id="gafr" sandbox="allow-same-origin" style="width:100%;height:76vh;border:0;border-radius:10px;background:#fff;display:none"></iframe></div>`}`}
 let GRC=null,GTM=0,GWT=0,GLP=-1;
 function gaKey(){return GRC?GRC.a+'__'+GRC.i:''}
-function gaPersist(force){if(S.pv||!GRC)return;const k=gaKey(),rec={...GRC};GV[k]=rec;const run=()=>{GTM=0;GWT=Promise.resolve(GWT).then(()=>gaW('gkv',k,rec)).then(()=>{GWE=''}).catch(e=>{GWE=String(e&&e.code||e&&e.message||e);})};if(force){clearTimeout(GTM);run()}else if(!GTM)GTM=setTimeout(run,5000)}
+function gaPersist(force){if(S.pv||!GRC)return;const k=gaKey(),rec={...GRC},_ow=(gaAcc(GRC.a)||{}).ow;if(_ow)rec.ow=_ow;GV[k]=rec;const run=()=>{GTM=0;GWT=Promise.resolve(GWT).then(()=>gaW('gkv',k,rec)).then(()=>{GWE=''}).catch(e=>{GWE=String(e&&e.code||e&&e.message||e);})};if(force){clearTimeout(GTM);run()}else if(!GTM)GTM=setTimeout(run,5000)}
 function gaFlush(){if(GRC){gaPersist(1)}GRC=null;GLP=-1}
 function gaOpen(iid){const a=gaMe(),i=gaIt(iid);if(!a||!i)return;gaFlush();const old=gaRecOf(a.id,iid)||{a:a.id,i:iid,f:Date.now(),c:0,mx:0,mt:0,lt:0,w:0,dn:0,d:i.d||0};GRC={...old,c:(old.c||0)+1,l:Date.now()};S.gv=iid;if(S.pv)GRC=null;else gaPersist(1);render()}
 function gaClose(){gaFlush();S.gv=null;render()}
@@ -4534,7 +4538,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (227)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (229)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
