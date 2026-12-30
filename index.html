@@ -449,7 +449,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let CDB=null,UID=null,UNAME='',SY='loading',LAST={},SV=null,LOC=null,PCH=Promise.resolve();
 function save(){if(SY=='cloud'){clearTimeout(SV);SV=setTimeout(cpush,600)}else if(SY=='local'){try{localStorage.setItem('gkv',JSON.stringify(db))}catch(e){}}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function toast(m){const t=$('toast');t.textContent=tr(m);t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',1800)}
+function toast(m){const t=$('toast');t.textContent=tr(m);{const p=document.getElementById('prtl');t.style.zIndex=10050;t.style.bottom=p&&p.offsetParent!==null&&p.getBoundingClientRect().height?'calc('+Math.round(p.getBoundingClientRect().height+12)+'px + env(safe-area-inset-bottom,0px))':''}t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',1800)}
 var PLM=null;const evs=(f=()=>true)=>db.matches.flatMap(m=>m.ev.map(e=>({...e,m}))).filter(e=>!PLM||e.m.id==PLM).filter(f);
 function STN(k){return k=='L'?T3('لوب','Lob','Lob'):T3('بنض','Bounce','Rebond')}
 function styBlock(ev){const sh=ev.filter(e=>e.sty&&'sgobEe'.includes(e.r));if(!sh.length)return '';const row=(k,n)=>{const a=sh.filter(e=>e.sty==k);return a.length?`<b>${n}</b>: ${a.length} (${a.filter(e=>e.r=='s').length} تصدي · ${a.filter(e=>e.r=='g'||e.r=='E').length} هدف)`:''};return `<div class="mut" style="margin:6px 0">نوع التسديدة: ${[row('L',STN('L')),row('B',STN('B'))].filter(Boolean).join(' · ')}</div>`}
@@ -3982,7 +3982,7 @@ function ckAll(){LASTF.forEach(id=>CK.add(id));render()}
 function dlSelN(){const m=curM();if(!m)return;const E=ordEv(m,m.ev.filter(e=>e.v&&CK.has(e.id)));if(!E.length){toast('حدد مقطعاً واحداً على الأقل');return}return dlRun(m,E,'المقاطع المحددة ('+E.length+')',false)}
 function ordEv(m,L){const sq=m.seq||[];if(sq.length){const ix=id=>{const i=sq.indexOf(id);return i<0?1e6:i};return L.slice().sort((p,q)=>ix(p.id)-ix(q.id)||mvOrd(p)-mvOrd(q)||p.v.a-q.v.a)}if(!S.gp)return L.slice().sort((p,q)=>mvOrd(p)-mvOrd(q)||p.v.a-q.v.a);const t=teamOf(m||{}),od=id=>{const i=t?t.pl.findIndex(p=>p.id==id):-1;return i<0?999:i};return L.slice().sort((p,q)=>od(p.pl)-od(q.pl)||mvOrd(p)-mvOrd(q)||p.v.a-q.v.a)}
 function segKey(m,e){return(e.v&&e.v.f)||m.vn||(MV[0]&&MV[0].k)||''}
-function dlRun(m,E,label,merge){if(!E.length){toast('لا توجد مقاطع للتنزيل');return}let L=E.map(e=>({a:e.v.a,b:e.v.b,dr:e.dr,pt:ptag(m,e),f:segKey(m,e)}));const ks=[...new Set(L.map(g=>g.f))],cur=P.k=='f'?P.fn:null;if(MV.length>1&&(ks.length>1||(ks[0]&&cur&&ks[0]!=cur)))return expMulti(L,label);if(merge){const o=[];for(const g of L){const l=o[o.length-1];if(l&&l.f==g.f&&g.a<=l.b){l.b=Math.max(l.b,g.b)}else o.push({...g})}L=o}return expSegs(L,label)}
+function dlRun(m,E,label,merge){if(!E.length){toast('لا توجد مقاطع للتنزيل');return}let L=E.map(e=>({a:e.v.a,b:e.v.b,dr:e.dr,pt:ptag(m,e),f:segKey(m,e)}));const ks=[...new Set(L.map(g=>g.f))],cur=P.k=='f'?P.fn:null;if(MV.length>1&&(ks.length>1||(ks[0]&&cur&&ks[0]!=cur)))return expMulti(L,label).catch(z=>{toast('تعذّر التنزيل: '+(z&&z.message||z))});if(merge){const o=[];for(const g of L){const l=o[o.length-1];if(l&&l.f==g.f&&g.a<=l.b){l.b=Math.max(l.b,g.b)}else o.push({...g})}L=o}return expSegs(L,label).catch(z=>{toast('تعذّر التنزيل: '+(z&&z.message||z))})}
 function dlStrip(){const m=curM();if(!m)return;const L=vqL(m);if(!L.length){toast('الشريط فاضي — ضيف لقطات الأول');return}return dlRun(m,L,'التسلسل ('+L.length+')',false)}
 function dlCuts(){const m=curM();if(!m)return;const E=ordEv(m,m.ev.filter(e=>e.v));if(!E.length){toast('لا توجد مقاطع محفوظة');return}return dlRun(m,E,'كل المقاطع ('+E.length+')'+((m.seq||[]).length?' بترتيب الشريط':S.gp?' حسب اللاعب':''),!S.gp&&!(m.seq||[]).length)}
 function dlAll(){const m=curM();if(!m)return;const ids=LASTF.length?LASTF:m.ev.filter(e=>e.v).map(e=>e.id),E=ordEv(m,m.ev.filter(e=>e.v&&ids.includes(e.id)));return dlRun(m,E,'ملخص '+(m.opp||'المباراة')+((m.seq||[]).length?' بترتيب الشريط':S.gp?' حسب اللاعب':''),false)}
@@ -4196,7 +4196,7 @@ async function vlClip(id,auto){const m=curM(),e=m&&m.ev.find(x=>x.id==id);if(!e|
 if(old&&(old.dh==dh||(old.ch&&old.ch==ch))){if(!auto)toast('المقطع محفوظ بالفعل في الحساب');return true}
 const g=db.gks.find(q=>q.id==e.gk),name=e.n||('GK-'+(g?(g.num||g.name):'clip')+' '+fmt(e.v.a));
 return vlSave([{a:e.v.a,b:e.v.b,dr:e.dr,pt:ptag(m,e)}],name,{name,cid:id,dh,src:e.dr&&e.dr.length?'analysis':(e.r=='m'?'cut':'tag'),rng:{a:e.v.a,b:e.v.b},replace:old&&old.id,ctx:Object.assign(vlCtx(m,[e]),{ch}),bg:!!auto})}
-async function vlMany(Es){if(!Es.length){toast('مفيش مقاطع');return}let ok=0;for(let i=0;i<Es.length;i++){toast('☁ بيتحفظ '+(i+1)+' من '+Es.length);if(await vlClip(Es[i].id,true))ok++;else break}toast('☁ اتحفظ '+ok+' من '+Es.length+' في الحساب')}
+async function vlMany(Es){if(!Es.length){toast('مفيش مقاطع جديدة للحفظ (بيتحفظ بس المقاطع اللي لسه متحفظتش)');return}let ok=0;try{for(let i=0;i<Es.length;i++){toast('☁ بيتحفظ '+(i+1)+' من '+Es.length);if(await vlClip(Es[i].id,true))ok++;else break}}catch(z){toast('تعذّر الحفظ: '+(z&&z.message||z));return}toast('☁ اتحفظ '+ok+' من '+Es.length+(ok<Es.length?' — لازم تكون مسجّل دخول بحساب Google والفيديو متحمّل':' في الحساب'))}
 function vlSelN(){const m=curM();if(!m)return;const E=ordEv(m,m.ev.filter(e=>e.v&&CK.has(e.id)));if(!E.length){toast('حدد مقطعاً واحداً على الأقل');return}return vlMany(mvOnly(E))}
 function vlAllCuts(){const m=curM();if(!m)return;return vlMany(mvOnly(ordEv(m,m.ev.filter(e=>e.v&&e.r=='m'&&!VL().some(x=>x.cid==e.id&&x.dh==vlHash(e))))))}
 function vlEnq(id){if(!vlAuto()||P.k!='f')return;delete VLFAIL[id];if(!VLQ.includes(id))VLQ.push(id)}
@@ -4466,7 +4466,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (216)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (217)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
