@@ -4030,7 +4030,7 @@ function gaTogP(id,k){gaPerm(id,p=>{if(k=='rp')p.rp=p.rp===0?1:0;else p[k]=p[k]?
 function gaStData(g){const R=[];(db.matches||[]).forEach(m=>{const ev=(m.ev||[]).filter(e=>e.gk==g.id);if(!ev.length)return;const t=stat(ev);R.push({m:m.id,d:m.date||'',o:m.opp||'',c:m.cat||'',s:t.s,g:t.g,x:t.o,b:ev.filter(e=>e.r=='b').length,p:t.p})});return R.sort((x,y)=>String(y.d).localeCompare(String(x.d)))}
 function gaRepData(g){let R=[];try{(db.matches||[]).forEach(m=>{const ev=(m.ev||[]).filter(e=>e.gk==g.id);if(!ev.some(SHT))return;const m2=Object.assign({},m,{ev}),ids=plIds(m2);let h=gkAi(m2,g.id);if(!h)return;if(ids.length)h+='<h3>اللاعبين اللي سجّلوا وصوّبوا عليك ومن أين</h3>'+ids.map(id=>plBlock(m2,id,true)).join('');const un=ev.filter(e=>SHT(e)&&!e.pl).length;if(un)h+='<div class="mut">'+un+' تسديدة بدون لاعب محدد.</div>';R.push({m:m.id,d:m.date||'',o:m.opp||'',h})})}catch(e){}R.sort((x,y)=>String(y.d).localeCompare(String(x.d)));R=R.slice(0,10);while(R.length>1&&JSON.stringify(R).length>600000)R.pop();return R}
 function gaErData(g){return(g.er||[]).map(e=>({id:e.id,t:e.t,d:e.d||'',mo:e.mo||''})).sort((x,y)=>String(y.d).localeCompare(String(x.d)))}
-let GSYT=0,GSYB=false;
+let GSYT=0,GSYB=false;setTimeout(()=>{try{gaSyncQ()}catch(e){}},9000);
 function gaSyncQ(){if(!(SY=='cloud'||SY=='local'))return;clearTimeout(GSYT);GSYT=setTimeout(gaSyncAll,1500)}
 async function gaSyncAll(){if(GSYB||!(SY=='cloud'||SY=='local')||!ft('ga'))return;GSYB=true;try{if(!GAOK)await gaLoad(1);for(const a of gaAccs()){const g=a.gid&&(db.gks||[]).find(x=>x.id==a.gid),p=a.perm||{},st=g&&p.st?gaStData(g):null,er=g&&p.er?gaErData(g):null,rp=g&&p.st?gaRepData(g):null,cur=GP['s_'+a.id];if(!st&&!er){if(cur)await gaW('gkp','s_'+a.id,null);continue}const sig=JSON.stringify([st,er,rp]),was=cur?JSON.stringify([cur.st||null,cur.er||null,cur.rp||null]):null;if(sig!==was)await gaW('gkp','s_'+a.id,{id:a.id,at:Date.now(),...(st?{st}:{}),...(er?{er}:{}),...(rp&&rp.length?{rp}:{})})}}catch(e){}GSYB=false}
 /* goalkeeper side: read-only */
@@ -4082,7 +4082,7 @@ async function gaVid(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)ret
  let A=null;try{A=await claude.use('assets')}catch(e){}if(!A){toast('رفع الفيديو غير متاح في هذا العرض');return}
  S.gaUp=1;render();try{const d=await gaDur(f),r=await A.upload(f),id=uid();await gaW('gkp','i_'+id,{id,k:'vid',t:f.name.replace(/\.[^.]+$/,''),cat:'',at:Date.now(),aid:r.id,url:r.url,d,sz:r.sizeBytes});toast('تم رفع الفيديو')}catch(e){toast('تعذر رفع الفيديو: '+(e&&e.message||e))}S.gaUp=0;render()}
 function gaBadge(a){const u=gaUnseen(a).length;return `<button class="gab ${u?'red':''}" onclick="S.gaRep=S.gaRep=='${a.id}'?null:'${a.id}';render()" title="تقرير المشاهدة" aria-label="تقرير المشاهدة">!${u?`<small>${u}</small>`:''}</button>`}
-function gaTab(){if(!ft('ga'))return '';
+function gaTab(){try{gaSyncQ()}catch(e){}if(!ft('ga'))return '';
  if(SY=='loading')return '<div class="card mut">جارٍ تسجيل الدخول…</div>';
  if(!GAOK){setTimeout(gaLoad,0);return '<div class="card mut">جارٍ التحميل…</div>'}
  let h=`<div class="card"><h3 style="margin-top:0">🔐 حسابات الحراس <small class="mut">(خاصة بالمدرب)</small></h3><div class="mut">اعمل حساب لكل حارس داخل ملفك، وحدّد له بالظبط اللي يشوفه (فيديوهات، تقارير، تمارين، عروض). الحارس بيدخل بالاسم وكلمة السر ويشوف اللي أنت فتحته له بس، وإنت بتتابع شاف إيه.</div>`;
@@ -4489,7 +4489,7 @@ function tkAddN(){const t=tkV('tkn_t');if(!t){toast('اكتب الملاحظة')
 function tkAddW(){const t=tkV('tkw_t');if(!t){toast('اكتب الهدف');return}TKD().goals.push({id:uid(),gk:S.tkg&&tkG(S.tkg)?S.tkg:db.gks[0].id,t,due:tkV('tkw_d'),hw:!!($('tkw_h')||{}).checked,done:0});save();tkR()}
 function tkTog(id){const x=TKD().goals.find(g=>g.id==id);if(x){x.done=x.done?0:1;save();tkR()}}
 /* ===== LEGAL: privacy / terms / about / welcome ===== */
-const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (222)'},SUPPORT={email:'',wa:''};
+const LGL={v:'1.0',d:'2026-12-20',app:'1.0 (223)'},SUPPORT={email:'',wa:''};
 const LGT={
 ar:{
  priv:'سياسة الخصوصية',terms:'شروط الاستخدام',about:'عن التطبيق والدعم',close:'إغلاق',upd:'آخر تحديث',
